@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dojo — Static Ads Creative Framework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { font-family: 'Inter', sans-serif; background: #e8e7e3; }
+
+/* NAV */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: 48px; background: rgba(245,244,240,0.97); backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 40px;
+}
+.nav-brand { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #111; }
+.nav-brand span { color: #ff6b5b; }
+.nav-meta { font-size: 11px; color: rgba(0,0,0,0.35); }
+
+/* SLIDE BASE — strict 16:9 */
+.slide {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  margin-bottom: 3px;
+}
+.slide:first-of-type { margin-top: 51px; }
+
+/* SLIDE INDEX */
+.idx {
+  position: absolute; bottom: 14px; right: 18px; z-index: 20;
+  font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.18);
+}
+.idx.dark { color: rgba(0,0,0,0.18); }
+
+/* ─── COVER ─── */
+.s-cover {
+  background: #f5f4f0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 9%;
+}
+.cover-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #ff6b5b; margin-bottom: 22px; }
+.cover-title { font-size: clamp(40px,5.5vw,84px); font-weight: 900; line-height: 0.95; color: #111; margin-bottom: 24px; }
+.cover-title .a { color: #ff6b5b; }
+.cover-sub { font-size: clamp(12px,1.1vw,16px); color: rgba(0,0,0,0.5); max-width: 360px; line-height: 1.65; margin-bottom: 32px; }
+.cover-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.pill { border: 1px solid rgba(0,0,0,0.15); color: rgba(0,0,0,0.45); font-size: 10px; font-weight: 500; padding: 5px 12px; border-radius: 100px; }
+.cover-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 36%; flex-shrink: 0; }
+.stat-box { background: rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.1); padding: clamp(16px,2.5vw,36px); display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 1; }
+.stat-box.s1 { background: rgba(255,107,91,0.12); border-color: rgba(255,107,91,0.3); }
+.stat-box.s2 { background: rgba(168,230,207,0.25); border-color: rgba(61,200,142,0.3); }
+.stat-box.s3 { background: rgba(255,209,102,0.25); border-color: rgba(255,180,0,0.3); }
+.stat-num { font-size: clamp(24px,3.2vw,48px); font-weight: 900; color: #111; line-height: 1; margin-bottom: 5px; }
+.s1 .stat-num { color: #ff6b5b; }
+.s2 .stat-num { color: #a8e6cf; }
+.s3 .stat-num { color: #ffd166; }
+.stat-lbl { font-size: clamp(9px,0.85vw,12px); color: rgba(0,0,0,0.4); line-height: 1.4; }
+
+/* ─── SECTION DIVIDER ─── */
+.s-div {
+  align-items: center;
+  padding: 0 9%;
+  gap: 6%;
+}
+.s-div.light { background: #f5f4f0; }
+.s-div.dark  { background: #e0dfd9; }
+.div-bignum {
+  font-size: clamp(70px,11vw,160px); font-weight: 900; line-height: 1;
+  user-select: none; flex-shrink: 0;
+}
+.div-bignum.wht { color: rgba(0,0,0,0.07); }
+.div-bignum.blk { color: rgba(0,0,0,0.07); }
+.div-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 14px; }
+.div-eyebrow.red { color: #ff6b5b; }
+.div-title { font-size: clamp(24px,3vw,50px); font-weight: 800; line-height: 1.05; margin-bottom: 14px; }
+.div-title.wht { color: #111; }
+.div-title.blk { color: #111; }
+.div-body { font-size: clamp(11px,1vw,15px); line-height: 1.75; max-width: 500px; }
+.div-body.muted { color: rgba(0,0,0,0.5); }
+.div-body.dark  { color: rgba(0,0,0,0.5); }
+
+/* ─── INFO GRID 3×3 ─── */
+.s-grid9 {
+  display: grid !important;
+  grid-template-columns: repeat(3,1fr);
+  grid-template-rows: repeat(3,1fr);
+  gap: 2px;
+  background: #ccc;
+}
+.g-cell { background: white; padding: clamp(16px,2.2vw,32px); display: flex; flex-direction: column; gap: 8px; }
+.g-lbl { font-size: 9px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #ff6b5b; }
+.g-val { font-size: clamp(10px,0.9vw,13px); color: #444; line-height: 1.65; }
+.g-val strong { color: #111; font-weight: 700; }
+
+/* ─── TWO COL ─── */
+.s-two { display: grid !important; grid-template-columns: 1fr 1fr; }
+.tc { padding: clamp(36px,4.5vw,72px); display: flex; flex-direction: column; justify-content: center; }
+.tc.wht { background: white; }
+.tc.off  { background: #f7f7f5; }
+.tc.dark { background: #e8e7e3; }
+.tc-ey { font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #ff6b5b; margin-bottom: 14px; }
+.tc-title { font-size: clamp(18px,2.2vw,32px); font-weight: 800; line-height: 1.08; margin-bottom: 16px; color: #111; }
+.tc-title.wht { color: #111; }
+.tc-body { font-size: clamp(11px,1vw,14px); line-height: 1.8; color: #666; }
+.tc-body.wht { color: rgba(0,0,0,0.55); }
+.tc-body p { margin-bottom: 12px; }
+.tc-body p:last-child { margin-bottom: 0; }
+
+/* ─── TABLE SLIDE ─── */
+.s-table { background: #f5f4f0; flex-direction: column; padding: clamp(24px,3.5vw,56px); }
+.tbl-hdr { margin-bottom: 18px; }
+.tbl-ey { font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #ff6b5b; margin-bottom: 6px; }
+.tbl-title { font-size: clamp(18px,2vw,30px); font-weight: 800; color: #111; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: clamp(10px,0.85vw,12px); border-radius: 10px; overflow: hidden; }
+table th { background: #111; color: white; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 10px 14px; text-align: left; border: none; }
+table td { background: white; padding: 9px 14px; border-bottom: 1px solid #f0f0f0; color: #444; line-height: 1.5; border: none; border-bottom: 1px solid #f0f0f0; }
+table tr:last-child td { border-bottom: none; }
+table tr.hl td { background: #fff8f0; font-weight: 600; color: #111; }
+.badge { display: inline-block; background: #d4f5e8; color: #1a7a4a; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; margin-left: 5px; }
+
+/* ─── SENTIMENT ─── */
+.s-sentiment { display: grid !important; grid-template-columns: 1fr 1fr; }
+.sent-col { padding: clamp(24px,3.5vw,52px); display: flex; flex-direction: column; gap: 8px; }
+.sent-col.g { background: #f0faf6; }
+.sent-col.r { background: #fff5f4; }
+.sent-hdr { font-size: clamp(14px,1.5vw,20px); font-weight: 800; color: #111; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot.g { background: #3ecf8e; }
+.dot.r { background: #ff6b5b; }
+.qt { background: white; border-radius: 8px; padding: 12px 14px; font-size: clamp(9px,0.88vw,12px); color: #333; line-height: 1.6; font-style: italic; border-left: 3px solid #3ecf8e; flex: 1; }
+.qt.neg { border-left-color: #ffb0a8; }
+.qt-src { font-style: normal; font-size: 10px; color: #aaa; margin-top: 4px; }
+
+/* ─── ANGLES ─── */
+.s-angles { display: grid !important; grid-template-columns: repeat(4,1fr); gap: 2px; background: #e8e7e3; }
+.ang { padding: clamp(22px,2.8vw,42px); display: flex; flex-direction: column; justify-content: space-between; }
+.ang.t1 { background: #f0eeea; }
+.ang.t2 { background: #f2f1ec; }
+.ang.t3 { background: #eeedf0; }
+.ang.t4 { background: #edf2ee; }
+.ang-tier { font-size: 8px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 10px; }
+.t1 .ang-tier { color: #ff6b5b; }
+.t2 .ang-tier { color: #b8860b; }
+.t3 .ang-tier { color: #5566cc; }
+.t4 .ang-tier { color: #2a8a62; }
+.ang-name { font-size: clamp(14px,1.5vw,20px); font-weight: 800; color: #111; line-height: 1.1; margin-bottom: 10px; }
+.ang-desc { font-size: clamp(9px,0.85vw,12px); color: rgba(0,0,0,0.5); line-height: 1.65; }
+
+/* ─── FUNNEL INTRO ─── */
+.s-funnel {
+  background: #f0eeea;
+  align-items: center;
+  padding: 0 8%;
+  gap: 7%;
+}
+.fn-left { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.fn-ey { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 16px; }
+.fn-num-badge { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; font-size: 15px; font-weight: 800; color: white; background: #111; margin-bottom: 18px; }
+.fn-title { font-size: clamp(22px,2.6vw,40px); font-weight: 800; color: #111; line-height: 1.1; margin-bottom: 14px; }
+.fn-body { font-size: clamp(12px,1.1vw,16px); color: rgba(0,0,0,0.55); line-height: 1.75; max-width: 380px; }
+/* Triangle funnel */
+.fn-triangle { flex-shrink: 0; width: 42%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.fn-tier {
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(10px,1vw,14px); font-weight: 700; color: white;
+  clip-path: polygon(5% 0%, 95% 0%, 100% 100%, 0% 100%);
+  transition: none;
+}
+.fn-tier.active { color: white; }
+.fn-tier.inactive { background: #d8d5cf !important; color: #999; }
+/* ─── CONCEPT SLIDE ─── */
+.s-concept {
+  display: flex !important;
+  flex-direction: column;
+  background: #f5f4f0;
+  padding: clamp(24px,3.5vw,52px);
+  gap: clamp(14px,2vw,24px);
+}
+
+.concept-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+.c-num { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #ff6b5b; }
+.c-name { font-size: clamp(18px,2.2vw,32px); font-weight: 800; color: #111; line-height: 1.05; }
+.c-angle-top { font-size: clamp(12px,1.1vw,16px); color: rgba(0,0,0,0.45); line-height: 1.6; max-width: 480px; text-align: right; }
+
+/* 4 ad cards row */
+.concept-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(8px,1.2vw,16px);
+  flex: 1;
+}
+
+.ad-card {
+  background: linear-gradient(160deg,#d4d2cc,#c0bdb6);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(12px,1.8vw,22px);
+  min-height: 0;
+}
+
+.ad-card-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.ad-hl {
+  font-size: clamp(13px,1.4vw,20px);
+  font-weight: 800;
+  color: #111;
+  line-height: 1.2;
+}
+
+.ad-sub {
+  font-size: clamp(9px,0.85vw,12px);
+  color: rgba(0,0,0,0.5);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.ad-cta {
+  display: inline-block;
+  background: #111;
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 4px;
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* subtle gradient variety per card */
+.ad-card.v1 { background: linear-gradient(145deg,#d6d4ce,#c4c1ba); }
+.ad-card.v2 { background: linear-gradient(155deg,#cbc9c3,#bbb8b1); }
+.ad-card.v3 { background: radial-gradient(circle at 40% 35%,#d8d6d0,#bfbdb6 70%); }
+.ad-card.v4 { background: linear-gradient(165deg,#d2d0ca,#c6c3bc); }
+
+/* ─── AD MOCKUPS (Instagram Story 9:16) ─── */
+.concept-right {
+  background: #dddcda;
+  padding: clamp(12px,1.8vw,22px);
+  display: flex;
+  gap: clamp(8px,1.2vw,14px);
+  align-items: center;
+  justify-content: center;
+}
+
+/* 4 story cards side-by-side inside the right half */
+.ad-story {
+  /* 9:16 ratio */
+  flex: 1;
+  aspect-ratio: 9 / 16;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #3a3a3a;
+  position: relative;
+  max-height: 100%;
+}
+
+/* Subtle greyscale gradient variety per card */
+.ad-story.g1 { background: linear-gradient(160deg,#3c3c3c,#222); }
+.ad-story.g2 { background: linear-gradient(135deg,#484848,#282828); }
+.ad-story.g3 { background: radial-gradient(circle at 40% 40%,#464646,#1e1e1e 75%); }
+.ad-story.g4 { background: linear-gradient(170deg,#404040,#252525); }
+.ad-story.g5 { background: linear-gradient(145deg,#3a3a3a,#4a4a4a,#262626); }
+.ad-story.g6 { background: radial-gradient(circle at 60% 30%,#444,#222 70%); }
+.ad-story.g7 { background: linear-gradient(155deg,#383838,#2a2a2a,#424242); }
+.ad-story.g8 { background: linear-gradient(135deg,#444,#282828,#3a3a3a); }
+.ad-story.g9 { background: radial-gradient(ellipse at 30% 60%,#484848,#222 70%); }
+.ad-story.g10 { background: linear-gradient(170deg,#3e3e3e,#262626); }
+.ad-story.g11 { background: linear-gradient(135deg,#4a4a4a,#2c2c2c,#3c3c3c); }
+.ad-story.g12 { background: radial-gradient(circle at 50% 35%,#4c4c4c,#242424 65%); }
+.ad-story.g13 { background: linear-gradient(145deg,#404040,#2a2a2a,#464646); }
+.ad-story.g14 { background: linear-gradient(160deg,#363636,#282828,#424242); }
+.ad-story.g15 { background: radial-gradient(circle at 70% 50%,#464646,#242424 60%); }
+.ad-story.g16 { background: linear-gradient(135deg,#3a3a3a,#4e4e4e,#282828); }
+.ad-story.g17 { background: radial-gradient(circle at 40% 70%,#484848,#222 65%); }
+.ad-story.g18 { background: linear-gradient(135deg,#2e2e2e,#444,#2a2a2a); }
+.ad-story.g19 { background: linear-gradient(165deg,#3d3d3d,#272727); }
+.ad-story.g20 { background: radial-gradient(circle at 50% 50%,#424242,#1e1e1e 70%); }
+
+/* Aspect-ratio label badge */
+.story-tag {
+  position: absolute; top: 7px; right: 7px;
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.35);
+  font-size: 8px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 2px 6px; border-radius: 3px;
+}
+
+/* ─── CREATIVE DIRECTION ─── */
+.s-creative { display: grid !important; grid-template-columns: repeat(3,1fr); gap: 2px; background: #e8e8e8; }
+.cr-block { padding: clamp(26px,3.2vw,50px); display: flex; flex-direction: column; }
+.cr-block.wht { background: white; }
+.cr-block.off  { background: #f7f7f5; }
+.cr-block.dark { background: #e8e7e3; }
+.cr-lbl { font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #ff6b5b; margin-bottom: 12px; }
+.cr-title { font-size: clamp(16px,1.8vw,26px); font-weight: 800; margin-bottom: 14px; line-height: 1.1; }
+.cr-title.blk { color: #111; }
+.cr-title.wht { color: #111; }
+.cr-list { list-style: none; flex: 1; }
+.cr-list li { font-size: clamp(9px,0.85vw,12px); color: #666; padding: 6px 0 6px 12px; border-bottom: 1px solid #f0f0f0; line-height: 1.5; position: relative; }
+.cr-list li::before { content: '—'; position: absolute; left: 0; color: #ff6b5b; font-size: 10px; top: 7px; }
+.cr-list li:last-child { border-bottom: none; }
+.cr-list.wlt li { color: rgba(0,0,0,0.55); border-bottom-color: rgba(0,0,0,0.08); }
+.swatch-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.sw-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sw { width: clamp(24px,2.6vw,36px); height: clamp(24px,2.6vw,36px); border-radius: 50%; border: 2px solid rgba(0,0,0,0.08); }
+.sw-name { font-size: 8px; color: #999; font-weight: 600; }
+.vtags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+.vtag { background: #111; color: rgba(255,255,255,0.75); font-size: 9px; font-weight: 600; padding: 4px 9px; border-radius: 4px; }
+
+/* ─── NEVER LIST ─── */
+.s-never { background: #f0eeea; flex-direction: column; justify-content: center; padding: clamp(28px,4vw,60px) clamp(32px,5vw,72px); gap: 20px; }
+.never-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.never-item { font-size: clamp(9px,0.88vw,12px); color: rgba(0,0,0,0.55); padding: 8px 10px 8px 20px; background: rgba(0,0,0,0.05); border-radius: 6px; position: relative; line-height: 1.45; }
+.never-item::before { content: '✕'; position: absolute; left: 7px; top: 9px; color: #ff6b5b; font-size: 9px; }
+
+/* ─── END ─── */
+.s-end { background: #e8e7e3; align-items: center; justify-content: center; flex-direction: column; gap: 18px; }
+.end-title { font-size: clamp(36px,4.8vw,76px); font-weight: 900; color: #111; text-align: center; }
+.end-sub { font-size: clamp(11px,1vw,16px); color: rgba(0,0,0,0.4); text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">Dojo <span>×</span> NER Studio</div>
+  <div class="nav-meta">Static Ads Framework · 2025</div>
+</nav>
+
+<!-- ══ 01 COVER ══ -->
+<div class="slide s-cover" style="align-items:center;justify-content:center;flex-direction:column;background:#ff6b5b;">
+  <h1 style="font-family:'Inter',sans-serif;font-size:clamp(28px,4vw,60px);font-weight:800;color:#fff;letter-spacing:-0.02em;text-align:center;line-height:1.1;">Static Ads Creative Framework</h1>
+  <div class="idx">01</div>
+</div>
+
+<!-- ══ 01B OVERVIEW ══ -->
+<div class="slide" style="background:#f5f4f0;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:0 12%;">
+  <p style="font-family:'Inter',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#ff6b5b;">Overview</p>
+  <h2 style="font-family:'Inter',sans-serif;font-size:clamp(22px,3.2vw,52px);font-weight:800;color:#111;text-align:center;line-height:1.15;max-width:900px;">This document outlines the static ads strategy for Dojocare, based on brand research, a 5-stage awareness framework, and competitive analysis.</h2>
+  <div style="position:absolute;bottom:14px;left:20px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(0,0,0,0.25);">Dojocare</div>
+  <div style="position:absolute;bottom:14px;right:20px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(0,0,0,0.25);">NER Studio</div>
+</div>
+
+<!-- ══ 04 POSITIONING ══ -->
+<div class="slide s-two">
+  <div class="tc wht">
+    <p class="tc-ey">Brand Positioning</p>
+    <h2 class="tc-title">The Gap Nobody Was Filling</h2>
+    <div class="tc-body">
+      <p>Kids aged 3–12 are stuck between two worlds: baby products are too gentle and infantilising; adult products are too harsh for developing skin barriers. Mainstream brands treated this age group as an afterthought — reformulated baby soap with a cartoon label.</p>
+      <p>Dojo identified that this child has genuinely different physiological needs. Their skin barrier is still developing — drier, more sensitive, more permeable. But they also need age-appropriate formulas designed for playground dirt and growing independence.</p>
+      <p>The second layer is the moat: <strong>Dojo positioned the product as a developmental tool</strong>, not just a cleanser. Moldable foam was designed to build fine motor skills and teach self-care routines 40× faster than traditional methods.</p>
+    </div>
+  </div>
+  <div class="tc off">
+    <p class="tc-ey">True Differentiator</p>
+    <h2 class="tc-title">Play-Based Hygiene Education</h2>
+    <div class="tc-body">
+      <p>Dojo doesn't just sell soap — it sells the transformation from "bath time battles" to "my kid asks for a bath." Every parent testimonial reflects this single outcome.</p>
+      <p>No competitor has productised this insight. Tub Works offers colorful foam. Bath brands offer bubble bath. But none hold the developmental credibility, ingredient safety, and aspirational positioning that Dojo has built.</p>
+      <p>Their real moat is the <strong>sensory-science narrative</strong>: limbic system activation, fine motor development, executive function building. This shifts the conversation from "fun soap" to "smart parenting investment."</p>
+    </div>
+  </div>
+  <div class="idx dark">04</div>
+</div>
+
+<!-- ══ 06 COMPETITOR TABLE ══ -->
+<div class="slide s-table">
+  <div class="tbl-hdr">
+    <p class="tbl-ey">Competitor Landscape</p>
+    <p class="tbl-title">Where Dojo Wins</p>
+  </div>
+  <table>
+    <thead><tr><th>Brand</th><th>Price</th><th>Primary Angle</th><th>Weakness vs. Dojo</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td><strong>Dojo</strong> <span class="badge">★ Focus</span></td><td>$18 / bottle</td><td>Sensory-rich developmental foam. Clean ingredients. OT-backed. Ages 3–12.</td><td>—</td></tr>
+      <tr><td>Tub Works</td><td>~$3–4</td><td>Colorful foam bath art. Fun-first.</td><td>No developmental claim. No ingredient transparency. Commodity.</td></tr>
+      <tr><td>Aveeno Kids</td><td>~$8–12</td><td>Oat-based gentle cleanser. Derm-recommended.</td><td>Repositioned adult formula. No play element. Zero independence angle.</td></tr>
+      <tr><td>CeraVe Kids</td><td>~$10–15</td><td>Ceramide barrier support. Medical-grade.</td><td>Adult brand pushed down. No engagement. Pure parent purchase, zero kid pull.</td></tr>
+      <tr><td>Tubby Todd</td><td>~$18–22</td><td>Clean ingredients, cute branding.</td><td>Baby-first brand. Doesn't own the 5–12 OT/independence angle.</td></tr>
+      <tr><td>B&BW Kids</td><td>~$6–10</td><td>Fun scents, licensed characters.</td><td>Harsh synthetic ingredients. No developmental claim. Not aspirational.</td></tr>
+    </tbody>
+  </table>
+  <div class="idx dark">06</div>
+</div>
+
+<!-- ══ 07 AD ANGLES ══ -->
+<div class="slide s-angles">
+  <div class="ang t1">
+    <div class="ang-tier">Tier 1 — High Conviction</div>
+    <div class="ang-name">Bathtime Battle → Relief</div>
+    <div class="ang-desc">Universal parent pain. Bathtime resistance ends when kids have products made for them. Backed entirely by real testimonials. Immediate emotional resonance.</div>
+  </div>
+  <div class="ang t1">
+    <div class="ang-tier">Tier 1 — High Conviction</div>
+    <div class="ang-name">Independence is the Product</div>
+    <div class="ang-desc">"She bathed herself. For the first time." The payoff isn't clean skin — it's capability. Every parent aspires to this. Ties directly to repeat use.</div>
+  </div>
+  <div class="ang t2">
+    <div class="ang-tier">Tier 1 — High Conviction</div>
+    <div class="ang-name">The Messy Middle</div>
+    <div class="ang-desc">"Too old for baby products. Too young for adult ones." Immediate identification for parents of 5–10 year olds. Positions all competitors as inadequate.</div>
+  </div>
+  <div class="ang t4">
+    <div class="ang-tier">Tier 1 — High Conviction</div>
+    <div class="ang-name">Science of Sensory Play</div>
+    <div class="ang-desc">OT-backed "40× faster neural pathway" claim. Positions Dojo as a developmental investment. Elevates purchase rationale beyond "fun foam." Justifies $18.</div>
+  </div>
+  <div class="idx">07</div>
+</div>
+
+<!-- ════════════════════════════════
+  FUNNEL STAGES
+════════════════════════════════ -->
+
+<!-- ══ CREATIVES SECTION ══ -->
+<div class="slide" style="background:#f5f4f0;align-items:center;justify-content:center;">
+  <h2 style="font-family:'Inter',sans-serif;font-size:clamp(36px,5.5vw,88px);font-weight:900;color:#111;letter-spacing:-0.03em;">Creatives</h2>
+  <div class="idx dark"></div>
+</div>
+
+<!-- ══ 08 STAGE 01 INTRO ══ -->
+<div class="slide s-funnel">
+  <div class="fn-left">
+    <div class="fn-num-badge" style="background:#ff6b5b;">01</div>
+    <p class="fn-ey" style="color:#ff6b5b;">Stage 01 — Problem Unaware</p>
+    <h2 class="fn-title">They don't know<br>there's a better way.</h2>
+    <p class="fn-body">These parents feel low-level frustration but haven't named it as solvable. We surface the insight and create the category in their mind before introducing Dojo.</p>
+  </div>
+  <div class="fn-triangle">
+    <div class="fn-tier active" style="width:100%;height:clamp(32px,3.8vw,52px);background:#ff6b5b;">Problem Unaware</div>
+<div class="fn-tier inactive" style="width:84%;height:clamp(32px,3.8vw,52px);">Problem Aware</div>
+<div class="fn-tier inactive" style="width:68%;height:clamp(32px,3.8vw,52px);">Solution Aware</div>
+<div class="fn-tier inactive" style="width:52%;height:clamp(32px,3.8vw,52px);">Product Aware</div>
+<div class="fn-tier inactive" style="width:36%;height:clamp(32px,3.8vw,52px);">Most Aware</div>
+
+  </div>
+  <div class="idx dark">08</div>
+</div>
+
+<!-- ══ 09 S01 CONCEPT #1 ══ -->
+<div class="slide s-concept">
+  <div class="concept-header">
+    <div>
+      <p class="c-num">Stage 01 · Concept #1</p>
+      <h2 class="c-name">The Messy Middle</h2>
+    </div>
+    <p class="c-angle-top">Surfaces the hidden gap — too old for baby products, too young for adult ones. Creates the problem in the viewer's mind before Dojo is mentioned.</p>
+  </div>
+  <div class="concept-cards">
+    <div class="ad-card v1">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Not a baby. Not an adult.<br>Why are you washing them like one?</p>
+        <p class="ad-sub">The first personal care brand for ages 3–12. Not a baby product. Not an adult one.</p>
+      </div>
+      <span class="ad-cta">Discover Dojo →</span>
+    </div>
+    <div class="ad-card v2">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Too gentle. Too harsh.<br>There's a gap your kid is living in.</p>
+        <p class="ad-sub">The first personal care brand for ages 3–12. Not a baby product. Not an adult one.</p>
+      </div>
+      <span class="ad-cta">Discover Dojo →</span>
+    </div>
+    <div class="ad-card v3">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Nobody makes soap<br>for a 6-year-old. Until now.</p>
+        <p class="ad-sub">The first personal care brand for ages 3–12. Not a baby product. Not an adult one.</p>
+      </div>
+      <span class="ad-cta">Discover Dojo →</span>
+    </div>
+    <div class="ad-card v4">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Baby care. Adult care.<br>Where's everything in between?</p>
+        <p class="ad-sub">The first personal care brand for ages 3–12. Not a baby product. Not an adult one.</p>
+      </div>
+      <span class="ad-cta">Discover Dojo →</span>
+    </div>
+  </div>
+  <div class="idx dark">09</div>
+</div>
+
+<!-- ══ 10 S01 CONCEPT #2 ══ -->
+<div class="slide s-concept">
+  <div class="concept-header">
+    <div>
+      <p class="c-num">Stage 01 · Concept #2</p>
+      <h2 class="c-name">The Routine That Fights Back</h2>
+    </div>
+    <p class="c-angle-top">Leads with the universal bathtime resistance emotion. Mirrors the pain without mentioning the product — stops the scroll through recognition before introducing Dojo.</p>
+  </div>
+  <div class="concept-cards">
+    <div class="ad-card v1">
+      <div class="ad-card-inner">
+        <p class="ad-hl">"Bath time" triggers a meltdown?<br>This is for you.</p>
+        <p class="ad-sub">When kids have products made for them, they stop resisting — and start owning the routine.</p>
+      </div>
+      <span class="ad-cta">See How →</span>
+    </div>
+    <div class="ad-card v2">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Why is a bath<br>so hard?</p>
+        <p class="ad-sub">When kids have products made for them, they stop resisting — and start owning the routine.</p>
+      </div>
+      <span class="ad-cta">See How →</span>
+    </div>
+    <div class="ad-card v3">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Stop negotiating<br>about hygiene.</p>
+        <p class="ad-sub">When kids have products made for them, they stop resisting — and start owning the routine.</p>
+      </div>
+      <span class="ad-cta">See How →</span>
+    </div>
+    <div class="ad-card v4">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Bath time felt like a battle.<br>It doesn't have to.</p>
+        <p class="ad-sub">When kids have products made for them, they stop resisting — and start owning the routine.</p>
+      </div>
+      <span class="ad-cta">See How →</span>
+    </div>
+  </div>
+  <div class="idx dark">10</div>
+</div>
+
+<!-- ══ 11 STAGE 02 INTRO ══ -->
+<div class="slide s-funnel">
+  <div class="fn-left">
+    <div class="fn-num-badge" style="background:#e8a020;">02</div>
+    <p class="fn-ey" style="color:#e8a020;">Stage 02 — Problem Aware</p>
+    <h2 class="fn-title">They feel the problem.<br>They don't know the fix.</h2>
+    <p class="fn-body">These parents have experienced bath resistance or skin reactions. They know something is off. We validate their frustration and signal a better option exists.</p>
+  </div>
+  <div class="fn-triangle">
+    <div class="fn-tier inactive" style="width:100%;height:clamp(32px,3.8vw,52px);">Problem Unaware</div>
+<div class="fn-tier active" style="width:84%;height:clamp(32px,3.8vw,52px);background:#e8a020;">Problem Aware</div>
+<div class="fn-tier inactive" style="width:68%;height:clamp(32px,3.8vw,52px);">Solution Aware</div>
+<div class="fn-tier inactive" style="width:52%;height:clamp(32px,3.8vw,52px);">Product Aware</div>
+<div class="fn-tier inactive" style="width:36%;height:clamp(32px,3.8vw,52px);">Most Aware</div>
+
+  </div>
+  <div class="idx dark">11</div>
+</div>
+
+<!-- ══ 12 S02 CONCEPT #3 ══ -->
+<div class="slide s-concept">
+  <div class="concept-header">
+    <div>
+      <p class="c-num">Stage 02 · Concept #3</p>
+      <h2 class="c-name">You've Tried Everything</h2>
+    </div>
+    <p class="c-angle-top">Speaks to parents who've experimented with bubble baths, toys, and bribery. Validates frustration and signals Dojo is different — not another gimmick, but a scientifically designed approach.</p>
+  </div>
+  <div class="concept-cards">
+    <div class="ad-card v1">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Bubble bath. Bath toys. Bribery.<br>Try science instead.</p>
+        <p class="ad-sub">Developed with pediatric OTs. Turns sensory play into habit-forming — 40× faster.</p>
+      </div>
+      <span class="ad-cta">Try Dojo →</span>
+    </div>
+    <div class="ad-card v2">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Other soaps irritated his skin.<br>This one didn't.</p>
+        <p class="ad-sub">Developed with pediatric OTs. Turns sensory play into habit-forming — 40× faster.</p>
+      </div>
+      <span class="ad-cta">Try Dojo →</span>
+    </div>
+    <div class="ad-card v3">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Not a bath toy.<br>Soap kids actually love.</p>
+        <p class="ad-sub">Developed with pediatric OTs. Turns sensory play into habit-forming — 40× faster.</p>
+      </div>
+      <span class="ad-cta">Try Dojo →</span>
+    </div>
+    <div class="ad-card v4">
+      <div class="ad-card-inner">
+        <p class="ad-hl">You've bought every bath bomb.<br>Not one built their brain.</p>
+        <p class="ad-sub">Developed with pediatric OTs. Turns sensory play into habit-forming — 40× faster.</p>
+      </div>
+      <span class="ad-cta">Try Dojo →</span>
+    </div>
+  </div>
+  <div class="idx dark">12</div>
+</div>
+
+<!-- ══ 13 S02 CONCEPT #4 ══ -->
+<div class="slide s-concept">
+  <div class="concept-header">
+    <div>
+      <p class="c-num">Stage 02 · Concept #4</p>
+      <h2 class="c-name">The Independence You Deserve</h2>
+    </div>
+    <p class="c-angle-top">Reframes the purchase as a parental self-care act. When kids bathe themselves, parents get freedom back. Speaks to the tired, time-poor parent who hasn't framed this as solvable.</p>
+  </div>
+  <div class="concept-cards">
+    <div class="ad-card v1">
+      <div class="ad-card-inner">
+        <p class="ad-hl">"Finally, I got my life back."<br>— Mom of 3</p>
+        <p class="ad-sub">When kids control the foam, they own the routine. Self-care becomes a habit, not a war.</p>
+      </div>
+      <span class="ad-cta">Give Them Independence →</span>
+    </div>
+    <div class="ad-card v2">
+      <div class="ad-card-inner">
+        <p class="ad-hl">What if your 6-year-old<br>could wash themselves?</p>
+        <p class="ad-sub">When kids control the foam, they own the routine. Self-care becomes a habit, not a war.</p>
+      </div>
+      <span class="ad-cta">Give Them Independence →</span>
+    </div>
+    <div class="ad-card v3">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Independence starts<br>earlier than you think.</p>
+        <p class="ad-sub">When kids control the foam, they own the routine. Self-care becomes a habit, not a war.</p>
+      </div>
+      <span class="ad-cta">Give Them Independence →</span>
+    </div>
+    <div class="ad-card v4">
+      <div class="ad-card-inner">
+        <p class="ad-hl">She showered herself.<br>Without being asked.</p>
+        <p class="ad-sub">When kids control the foam, they own the routine. Self-care becomes a habit, not a war.</p>
+      </div>
+      <span class="ad-cta">Give Them Independence →</span>
+    </div>
+  </div>
+  <div class="idx dark">13</div>
+</div>
+
+<!-- ══ 14 STAGE 03 INTRO ══ -->
+<div class="slide s-funnel">
+  <div class="fn-left">
+    <div class="fn-num-badge" style="background:#3ecf8e;">03</div>
+    <p class="fn-ey" style="color:#3ecf8e;">Stage 03 — Solution Aware</p>
+    <h2 class="fn-title">They know options exist.<br>Why is Dojo different?</h2>
+    <p class="fn-body">These parents are open to switching from their current soap. They're actively researching. This is where we introduce the science — OT credibility and the developmental angle no competitor can match.</p>
+  </div>
+  <div class="fn-triangle">
+    <div class="fn-tier inactive" style="width:100%;height:clamp(32px,3.8vw,52px);">Problem Unaware</div>
+<div class="fn-tier inactive" style="width:84%;height:clamp(32px,3.8vw,52px);">Problem Aware</div>
+<div class="fn-tier active" style="width:68%;height:clamp(32px,3.8vw,52px);background:#3ecf8e;">Solution Aware</div>
+<div class="fn-tier inactive" style="width:52%;height:clamp(32px,3.8vw,52px);">Product Aware</div>
+<div class="fn-tier inactive" style="width:36%;height:clamp(32px,3.8vw,52px);">Most Aware</div>
+
+  </div>
+  <div class="idx dark">14</div>
+</div>
+
+<!-- ══ 15 S03 CONCEPT #5 ══ -->
+<div class="slide s-concept">
+  <div class="concept-header">
+    <div>
+      <p class="c-num">Stage 03 · Concept #5</p>
+      <h2 class="c-name">The Dojo Difference</h2>
+    </div>
+    <p class="c-angle-top">Head-to-head comparison with category alternatives — not a direct attack, but a clear articulation of what separates Dojo: developmental tool + clean formula + sensory play, all in one.</p>
+  </div>
+  <div class="concept-cards">
+    <div class="ad-card v1">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Bath bombs are fun.<br>Do they build fine motor skills?</p>
+        <p class="ad-sub">The only foam soap designed to clean and develop skills. Built with OTs and expert chemists.</p>
+      </div>
+      <span class="ad-cta">Compare the Difference →</span>
+    </div>
+    <div class="ad-card v2">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Other soaps add colour.<br>Dojo adds neural pathways.</p>
+        <p class="ad-sub">The only foam soap designed to clean and develop skills. Built with OTs and expert chemists.</p>
+      </div>
+      <span class="ad-cta">Compare the Difference →</span>
+    </div>
+    <div class="ad-card v3">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Gentle. Moldable. Developmental.<br>No other soap offers all three.</p>
+        <p class="ad-sub">The only foam soap designed to clean and develop skills. Built with OTs and expert chemists.</p>
+      </div>
+      <span class="ad-cta">Compare the Difference →</span>
+    </div>
+    <div class="ad-card v4">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Clean ingredients, sensory play,<br>independence-building. Why choose?</p>
+        <p class="ad-sub">The only foam soap designed to clean and develop skills. Built with OTs and expert chemists.</p>
+      </div>
+      <span class="ad-cta">Compare the Difference →</span>
+    </div>
+  </div>
+  <div class="idx dark">15</div>
+</div>
+
+<!-- ══ 16 STAGE 04 INTRO ══ -->
+<div class="slide s-funnel">
+  <div class="fn-left">
+    <div class="fn-num-badge" style="background:#2255bb;">04</div>
+    <p class="fn-ey" style="color:#2255bb;">Stage 04 — Product Aware</p>
+    <h2 class="fn-title">They know Dojo.<br>Convert on proof & value.</h2>
+    <p class="fn-body">These parents have seen Dojo and are comparing or hesitating. Reinforce trust with social proof, ingredient transparency, and the value math that makes the decision feel safe and confident.</p>
+  </div>
+  <div class="fn-triangle">
+    <div class="fn-tier inactive" style="width:100%;height:clamp(32px,3.8vw,52px);">Problem Unaware</div>
+<div class="fn-tier inactive" style="width:84%;height:clamp(32px,3.8vw,52px);">Problem Aware</div>
+<div class="fn-tier inactive" style="width:68%;height:clamp(32px,3.8vw,52px);">Solution Aware</div>
+<div class="fn-tier active" style="width:52%;height:clamp(32px,3.8vw,52px);background:#2255bb;">Product Aware</div>
+<div class="fn-tier inactive" style="width:36%;height:clamp(32px,3.8vw,52px);">Most Aware</div>
+
+  </div>
+  <div class="idx dark">16</div>
+</div>
+
+<!-- ══ 17 S04 CONCEPT #6 ══ -->
+<div class="slide s-concept">
+  <div class="concept-header">
+    <div>
+      <p class="c-num">Stage 04 · Concept #6</p>
+      <h2 class="c-name">332 Parents Can't Be Wrong</h2>
+    </div>
+    <p class="c-angle-top">Social proof as the primary driver. At this stage the parent knows Dojo. Review volume and rating become the final nudge — removes the last doubt with real voices.</p>
+  </div>
+  <div class="concept-cards">
+    <div class="ad-card v1">
+      <div class="ad-card-inner">
+        <p class="ad-hl">332 parents. 4.88 stars.</p>
+        <p class="ad-sub">332 parents switched. Here's what they noticed in week one.</p>
+      </div>
+      <span class="ad-cta">Read the Reviews →</span>
+    </div>
+    <div class="ad-card v2">
+      <div class="ad-card-inner">
+        <p class="ad-hl">"My picky 6-year-old<br>asks for bath time now."</p>
+        <p class="ad-sub">332 parents switched. Here's what they noticed in week one.</p>
+      </div>
+      <span class="ad-cta">Read the Reviews →</span>
+    </div>
+    <div class="ad-card v3">
+      <div class="ad-card-inner">
+        <p class="ad-hl">We let the reviews<br>do the talking.</p>
+        <p class="ad-sub">332 parents switched. Here's what they noticed in week one.</p>
+      </div>
+      <span class="ad-cta">Read the Reviews →</span>
+    </div>
+    <div class="ad-card v4">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Before: tears.<br>After: "Can I have another bath?"</p>
+        <p class="ad-sub">332 parents switched. Here's what they noticed in week one.</p>
+      </div>
+      <span class="ad-cta">Read the Reviews →</span>
+    </div>
+  </div>
+  <div class="idx dark">17</div>
+</div>
+
+<!-- ══ 18 S04 CONCEPT #7 ══ -->
+<div class="slide s-concept">
+  <div class="concept-header">
+    <div>
+      <p class="c-num">Stage 04 · Concept #7</p>
+      <h2 class="c-name">The 70-Squirt Math</h2>
+    </div>
+    <p class="c-angle-top">Directly addresses the price objection with product math. Converts "$18 feels expensive" into "$0.26 per bath." Specific numbers outperform vague value claims — especially for cart abandoners.</p>
+  </div>
+  <div class="concept-cards">
+    <div class="ad-card v1">
+      <div class="ad-card-inner">
+        <p class="ad-hl">$18. 70 squirts.<br>$0.26 per bath.</p>
+        <p class="ad-sub">70 baths at $18. Less than most bath toys — and it actually cleans.</p>
+      </div>
+      <span class="ad-cta">Shop Whippity Cloud →</span>
+    </div>
+    <div class="ad-card v2">
+      <div class="ad-card-inner">
+        <p class="ad-hl">One squirt = one clean kid.<br>70 baths per bottle.</p>
+        <p class="ad-sub">70 baths at $18. Less than most bath toys — and it actually cleans.</p>
+      </div>
+      <span class="ad-cta">Shop Whippity Cloud →</span>
+    </div>
+    <div class="ad-card v3">
+      <div class="ad-card-inner">
+        <p class="ad-hl">$9 bath bomb, one use.<br>$18 Dojo, 70 uses.</p>
+        <p class="ad-sub">70 baths at $18. Less than most bath toys — and it actually cleans.</p>
+      </div>
+      <span class="ad-cta">Shop Whippity Cloud →</span>
+    </div>
+    <div class="ad-card v4">
+      <div class="ad-card-inner">
+        <p class="ad-hl">50–70% cheaper per bath<br>than a bath bomb.</p>
+        <p class="ad-sub">70 baths at $18. Less than most bath toys — and it actually cleans.</p>
+      </div>
+      <span class="ad-cta">Shop Whippity Cloud →</span>
+    </div>
+  </div>
+  <div class="idx dark">18</div>
+</div>
+
+<!-- ══ 19 STAGE 05 INTRO ══ -->
+<div class="slide s-funnel">
+  <div class="fn-left">
+    <div class="fn-num-badge" style="background:#6644bb;">05</div>
+    <p class="fn-ey" style="color:#6644bb;">Stage 05 — Most Aware</p>
+    <h2 class="fn-title">Ready to buy.<br>Convert with value & urgency.</h2>
+    <p class="fn-body">These parents understand the product and its benefits. The remaining barrier is timing or value. Introduce bundles, subscription savings, and occasion-based offers to make it easier to act now.</p>
+  </div>
+  <div class="fn-triangle">
+    <div class="fn-tier inactive" style="width:100%;height:clamp(32px,3.8vw,52px);">Problem Unaware</div>
+<div class="fn-tier inactive" style="width:84%;height:clamp(32px,3.8vw,52px);">Problem Aware</div>
+<div class="fn-tier inactive" style="width:68%;height:clamp(32px,3.8vw,52px);">Solution Aware</div>
+<div class="fn-tier inactive" style="width:52%;height:clamp(32px,3.8vw,52px);">Product Aware</div>
+<div class="fn-tier active" style="width:36%;height:clamp(32px,3.8vw,52px);background:#6644bb;">Most Aware</div>
+
+  </div>
+  <div class="idx dark">19</div>
+</div>
+
+<!-- ══ 20 S05 CONCEPT #8 ══ -->
+<div class="slide s-concept">
+  <div class="concept-header">
+    <div>
+      <p class="c-num">Stage 05 · Concept #8</p>
+      <h2 class="c-name">The Fantastic Four Bundle</h2>
+    </div>
+    <p class="c-angle-top">Bundle conversion for parents who've already bought once. "Why buy one when you can save and never run out?" Classic subscription logic applied to a high repeat-purchase product.</p>
+  </div>
+  <div class="concept-cards">
+    <div class="ad-card v1">
+      <div class="ad-card-inner">
+        <p class="ad-hl">They'll fight over the scents.<br>Get all four for $66.</p>
+        <p class="ad-sub">All 4 scents for $66. Save $6. Every kid happy, every night.</p>
+      </div>
+      <span class="ad-cta">Get the Bundle →</span>
+    </div>
+    <div class="ad-card v2">
+      <div class="ad-card-inner">
+        <p class="ad-hl">One for each kid.<br>Save $6. Never run out.</p>
+        <p class="ad-sub">All 4 scents for $66. Save $6. Every kid happy, every night.</p>
+      </div>
+      <span class="ad-cta">Get the Bundle →</span>
+    </div>
+    <div class="ad-card v3">
+      <div class="ad-card-inner">
+        <p class="ad-hl">On your second bottle?<br>Time for the bundle.</p>
+        <p class="ad-sub">All 4 scents for $66. Save $6. Every kid happy, every night.</p>
+      </div>
+      <span class="ad-cta">Get the Bundle →</span>
+    </div>
+    <div class="ad-card v4">
+      <div class="ad-card-inner">
+        <p class="ad-hl">All 4 scents. One order.<br>Months of no-battle bath time.</p>
+        <p class="ad-sub">All 4 scents for $66. Save $6. Every kid happy, every night.</p>
+      </div>
+      <span class="ad-cta">Get the Bundle →</span>
+    </div>
+  </div>
+  <div class="idx dark">20</div>
+</div>
+
+<!-- ══ 21 S05 CONCEPT #9 ══ -->
+<div class="slide s-concept">
+  <div class="concept-header">
+    <div>
+      <p class="c-num">Stage 05 · Concept #9</p>
+      <h2 class="c-name">Club Clean — Never Run Out</h2>
+    </div>
+    <p class="c-angle-top">Subscription conversion for parents who've experienced running out mid-routine. Frames the subscription as protecting the habit they worked hard to build.</p>
+  </div>
+  <div class="concept-cards">
+    <div class="ad-card v1">
+      <div class="ad-card-inner">
+        <p class="ad-hl">They love their bath routine.<br>Don't let it run out.</p>
+        <p class="ad-sub">Delivered on your schedule. Up to 19% off. Free monthly gift.</p>
+      </div>
+      <span class="ad-cta">Join Club Clean →</span>
+    </div>
+    <div class="ad-card v2">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Save 19%.<br>Free gift every month.</p>
+        <p class="ad-sub">Delivered on your schedule. Up to 19% off. Free monthly gift.</p>
+      </div>
+      <span class="ad-cta">Join Club Clean →</span>
+    </div>
+    <div class="ad-card v3">
+      <div class="ad-card-inner">
+        <p class="ad-hl">You built the habit.<br>Don't break it over a stock-out.</p>
+        <p class="ad-sub">Delivered on your schedule. Up to 19% off. Free monthly gift.</p>
+      </div>
+      <span class="ad-cta">Join Club Clean →</span>
+    </div>
+    <div class="ad-card v4">
+      <div class="ad-card-inner">
+        <p class="ad-hl">Set it. Forget it.<br>Let the wins keep coming.</p>
+        <p class="ad-sub">Delivered on your schedule. Up to 19% off. Free monthly gift.</p>
+      </div>
+      <span class="ad-cta">Join Club Clean →</span>
+    </div>
+  </div>
+  <div class="idx dark">21</div>
+</div>
+
+<!-- ══ 24 NEVER LIST ══ -->
+<div class="slide s-never">
+  <div>
+    <p style="font-size:9px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#ff6b5b;margin-bottom:8px;">Creative Direction</p>
+    <h2 style="font-size:clamp(24px,3vw,44px);font-weight:800;color:#111;line-height:1.05;">The "Never" List</h2>
+  </div>
+  <div class="never-grid">
+    <div class="never-item">Never use fear-based language about ingredients — educate, don't frighten.</div>
+    <div class="never-item">Never use baby or infant imagery — the target is ages 3–12, not newborns.</div>
+    <div class="never-item">Never use clinical sterile photography — Dojo is a warm, living-room brand.</div>
+    <div class="never-item">Never use all-caps CTAs or aggressive discount language ("SALE! BUY NOW!").</div>
+    <div class="never-item">Never position as just a cleaning product — always tie to development and confidence.</div>
+    <div class="never-item">Never use stock photography of generic kids — real, specific moments only.</div>
+    <div class="never-item">Never lead with price — always establish value first, price as proof of worth second.</div>
+    <div class="never-item">Never name competitors directly — imply superiority, don't attack by brand name.</div>
+    <div class="never-item">Never show messy or dirty bathrooms — environment should feel attainable, not grimy.</div>
+    <div class="never-item">Never use "wellness journey," "holistic," or corporate wellness language.</div>
+    <div class="never-item">Never use purple gradients or generic DTC premium clichés — Dojo is playful, not luxury.</div>
+    <div class="never-item">Never show only product without human context. People sell soap.</div>
+  </div>
+  <div class="idx">24</div>
+</div>
+
+<!-- ══ 25 END ══ -->
+<div class="slide s-end">
+  <p class="end-title">Dojo × NER Studio</p>
+  <p class="end-sub">Static Ads Creative Framework · Batch 1 · March 2026 · Confidential</p>
+  <div class="idx">25</div>
+</div>
+
+</body>
+</html>
